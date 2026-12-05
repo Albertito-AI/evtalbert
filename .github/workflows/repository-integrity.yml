@@ -39,3 +39,17 @@ jobs:
         run: python scripts/validate_source.py
       - name: Replay the committed synthetic demonstration
         run: python scripts/readme_demo.py --check
+      - name: Verify the installed package outside the checkout
+        working-directory: ${{ runner.temp }}
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          import sysconfig
+
+          check = "import evtalbert; from pathlib import Path; import sysconfig; location = Path(evtalbert.__file__).resolve(); assert location.is_relative_to(Path(sysconfig.get_path('purelib')).resolve()), location; print(location)"
+          subprocess.run([sys.executable, '-I', '-c', check], check=True)
+          subprocess.run([sys.executable, '-m', 'pip', 'check'], check=True)
+          command = Path(sysconfig.get_path('scripts')) / ('evtalbert.exe' if sys.platform == 'win32' else 'evtalbert')
+          subprocess.run([str(command), '--help'], check=True)

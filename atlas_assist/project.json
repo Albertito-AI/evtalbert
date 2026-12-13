@@ -1,0 +1,10 @@
+{
+  "project": "evtalbert",
+  "sources": [
+    "README.md",
+    "DATA_BOUNDARY.md",
+    "docs/ethics.md",
+    "docs/SOURCE_MIGRATION.md"
+  ],
+  "sample_query": "session training"
+}

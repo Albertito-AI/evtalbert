@@ -37,6 +37,6 @@
     "src/evtalbert/analytics.py": "77a4fb4f7574a29c0c5f081de2583e4d475eef1773454a795a6220d76c4ddd68",
     "src/evtalbert/cli.py": "994b689af7a687bfdd9002acf8509825ff3e1adc5ae019db180c30e9f8c04395",
     "src/evtalbert/models.py": "e069bf580194caa9622bd7db884ac8b133c2af952418fe6a99b8e1ba7ea1e6d0",
-    "src/evtalbert/storage.py": "f7fca0de3834701e43149659ef1190ff87ae2501316b7bec676e0d31c577eb5d"
+    "src/evtalbert/storage.py": "7be365b6ec433d8427d2cfe45e8e9771ed807cec2a0247d1ecbe35232df25d27"
   }
 }

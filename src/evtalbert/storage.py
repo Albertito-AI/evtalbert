@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, os, csv, hashlib
+import json, os, csv, hashlib, stat, tempfile
 from pathlib import Path
 from typing import Iterable, Dict, Any, List, Optional
 
@@ -55,26 +55,45 @@ def iter_jsonl(file: Path) -> Iterable[Dict[str, Any]]:
 def anonymize(text: str, salt: str) -> str:
     return hashlib.sha256((salt + "|" + text).encode("utf-8")).hexdigest()[:16]
 
+def _check_export_path(paths: Dict[str, Path], out_path: Path) -> None:
+    if out_path.is_symlink() or (out_path.exists() and not out_path.is_file()):
+        raise ValueError("CSV output must be a regular file, not a symbolic link.")
+    protected = [paths[name] for name in ("logs_file", "config_file", "analytics_file")]
+    if any(out_path.resolve() == path.resolve() or
+           (out_path.exists() and path.exists() and out_path.samefile(path))
+           for path in protected):
+        raise ValueError("CSV output must not replace a workspace record, configuration or report.")
+
+
 def export_csv(root: Path, out_path: Path, anonymize_names: bool = False) -> int:
-    from .storage import get_paths, read_config, iter_jsonl
     paths = get_paths(root)
+    _check_export_path(paths, out_path)
     cfg = read_config(root)
     rows = list(iter_jsonl(paths["logs_file"]))
     if anonymize_names:
         for r in rows:
             r["athlete"] = anonymize(r.get("athlete", ""), cfg["anonymize_salt"])
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    if not rows:
-        # write header only
-        headers = ["ts","athlete","sport","task","pre_state","regulation","sec_to_target","obstacle","outcome","rpe","volition","notes"]
-        with out_path.open("w", encoding="utf-8", newline="") as f:
+    headers = list(rows[0].keys()) if rows else [
+        "ts","athlete","sport","task","pre_state","regulation","sec_to_target",
+        "obstacle","outcome","rpe","volition","notes"]
+    staging = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="",
+                                         dir=out_path.parent, prefix=".evt-export-",
+                                         suffix=".tmp", delete=False) as f:
+            staging = Path(f.name)
             writer = csv.DictWriter(f, fieldnames=headers)
             writer.writeheader()
-        return 0
-    headers = list(rows[0].keys())
-    with out_path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=headers)
-        writer.writeheader()
-        for r in rows:
-            writer.writerow(r)
+            writer.writerows(rows)
+            f.flush()
+            os.fsync(f.fileno())
+        _check_export_path(paths, out_path)
+        if out_path.exists():
+            staging.chmod(stat.S_IMODE(out_path.stat().st_mode) & 0o777)
+        os.replace(staging, out_path)
+        staging = None
+    finally:
+        if staging is not None:
+            staging.unlink(missing_ok=True)
     return len(rows)

@@ -4,6 +4,8 @@
 
 [Albert Tan Sin Hon](https://www.alberttansinhon.com/) developed EVT-Albert as a software research prototype inspired by approaches to emotional-volitional preparation. It is intended to help a user record training or performance sessions, describe obstacles and regulation methods, and inspect simple derived indicators.
 
+The [project white paper](wiki/Whitepaper.md) follows three fictional sessions and explains why a missing time must be excluded when calculating the mean.
+
 ## See it in action
 
 Three **invented sessions** go through the inspectable source API to produce

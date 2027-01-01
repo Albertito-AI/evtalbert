@@ -5,8 +5,9 @@ type: software
 authors:
   - family-names: "Tan"
     given-names: "Albert Sin Hon"
+    orcid: "https://orcid.org/0009-0001-8996-7933"
 version: "0.1.0"
-date-released: "2025"
+date-released: "2025-09-14"
 repository-code: "https://github.com/Albertito-AI/evtalbert"
 url: "https://www.alberttansinhon.com/"
 license: MIT

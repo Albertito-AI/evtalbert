@@ -52,7 +52,7 @@ On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in PowerS
 - Record pre-start states, obstacles, regulation methods and observed outcomes.
 - Compute a proposed Volitional Index from purposefulness, persistence, self-control and decisiveness inputs.
 - Generate a Markdown analytics summary.
-- Export structured records to CSV with an option that hashes athlete identifiers.
+- Export structured records to CSV with an option that hashes athlete identifiers. Export destinations must be separate from workspace records, configuration and reports. Complete output replaces the destination only after the staged write succeeds; handled failures preserve an existing export. New POSIX exports use private temporary-file permissions; replacements retain existing ordinary mode bits. This is not a hostile-filesystem or power-loss guarantee.
 
 These features organise user-supplied records. They do not diagnose a psychological or medical condition, validate the theoretical model, or establish that the proposed index measures a stable human trait.
 
@@ -70,7 +70,7 @@ python scripts/validate_source.py
 python scripts/readme_demo.py --check
 ```
 
-The seven tests cover the original CLI smoke flow, fixture arithmetic, a seven-session window, Markdown line breaks, empty exports, identifier hashing and invalid CLI input. All records are synthetic and all runtime workspaces temporary. The integrity workflow installs the package and runs these commands on Python 3.10 and 3.12, using pinned actions and build tools with read-only repository permissions. The demo check compares the actual metrics, CSV, Markdown and SVG against the committed examples.
+The regression tests cover the original CLI smoke flow, fixture arithmetic, a seven-session window, Markdown line breaks, empty exports, identifier hashing, export destination protection, interrupted exports and invalid CLI input. All records are synthetic and all runtime workspaces temporary. The integrity workflow installs the package and runs these commands on Python 3.10 and 3.12, using pinned actions and build tools with read-only repository permissions. The demo check compares the actual metrics, CSV, Markdown and SVG against the committed examples.
 
 ## Current limitations
 
